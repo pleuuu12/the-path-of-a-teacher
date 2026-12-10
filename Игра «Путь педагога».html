@@ -1,0 +1,245 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Игра «Путь педагога»</title>
+<meta name="claude:search" content="Викторина по лэпбуку «Путь педагога»: вопросы с вариантами ответа по восьми семинарам (профессиональная этика педагога, кодекс, педагогические задачи, образовательное право, правоотношения, аттестация). Ответ и пояснение появляются только после выбора варианта. Можно играть по всем темам или по одному семинару. Похоже на тест или квиз для подготовки к зачёту.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: one column "road" game. Start screen -> question card -> result. Seminar colours = envelope colours on the poster. */
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --fg:#1f2a3c; --muted:#5d6779; --line:#dcd8cd; --accent:#2f3e5c; --accent-fg:#ffffff;
+  --good:#2e8b57; --good-bg:#e3f3e9; --bad:#c44b43; --bad-bg:#fbe6e4;
+  --s1:#e57373; --s2:#f4a261; --s3:#e0b83e; --s4:#6fa58b; --s5:#4fa3c7; --s6:#7e8ce0; --s7:#b983d6; --s8:#e58bb0;
+  --display:'Unbounded','Trebuchet MS',sans-serif; --text:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141a26; --card:#1d2638; --fg:#eef1f7; --muted:#a2adc2; --line:#2e3a52; --accent:#cfd9f0; --accent-fg:#141a26;
+  --good:#5cc489; --good-bg:#17342a; --bad:#ee7f77; --bad-bg:#3b1e22; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a26; --card:#1d2638; --fg:#eef1f7; --muted:#a2adc2; --line:#2e3a52; --accent:#cfd9f0; --accent-fg:#141a26;
+  --good:#5cc489; --good-bg:#17342a; --bad:#ee7f77; --bad-bg:#3b1e22; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--text);font-size:16px;line-height:1.45;
+  padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:640px;margin:0 auto}
+h1,h2{font-family:var(--display);font-weight:700;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.logo{font-family:var(--display);font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.road{display:flex;gap:6px;margin-left:auto}
+.road i{width:12px;height:12px;border-radius:50%;background:var(--c);display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+h1{font-size:clamp(24px,6vw,32px);line-height:1.15;margin-bottom:10px}
+.lead{color:var(--muted);margin:0 0 20px}
+.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--c,var(--line));background:transparent;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--c,var(--accent));color:#fff;border-color:var(--c,var(--accent))}
+.chip.all[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.go{width:100%;margin-top:22px;background:var(--accent);color:var(--accent-fg);border:0;border-radius:12px;padding:14px 18px;font-weight:600;font-size:17px}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.meta{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:14px;color:var(--muted)}
+.badge{background:var(--c);color:#fff;border-radius:999px;padding:3px 11px;font-weight:600;font-size:13px}
+.score{margin-left:auto;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:18px}
+.bar b{display:block;height:100%;background:var(--c,var(--accent));width:0;transition:width .3s}
+.q{font-size:19px;font-weight:600;line-height:1.35;margin:0 0 16px;text-wrap:pretty}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:transparent;border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--muted)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--good);background:var(--good-bg)}.opt.ok .k{background:var(--good);border-color:var(--good);color:#fff}
+.opt.no{border-color:var(--bad);background:var(--bad-bg)}.opt.no .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+.fb{margin-top:16px;border-radius:12px;padding:14px 16px;background:var(--bg);border-left:5px solid var(--c)}
+.fb strong{display:block;margin-bottom:4px}.fb.good strong{color:var(--good)}.fb.bad strong{color:var(--bad)}
+.fb p{margin:0 0 8px}
+.where{font-size:13.5px;color:var(--muted);margin:0}
+.next{margin-top:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.row .go{margin-top:0;flex:1 1 200px}
+.ghost{background:transparent;color:var(--fg);border:2px solid var(--line)}
+.big{font-family:var(--display);font-size:clamp(40px,12vw,64px);line-height:1}
+.sub{display:grid;gap:8px;margin-top:14px}
+.sr{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.sr .t{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.sr .t b{display:block;height:100%;background:var(--c)}
+.sr span:last-child{font-variant-numeric:tabular-nums;color:var(--muted)}
+.mist{margin:10px 0 0;padding-left:20px;font-size:14px}.mist li{margin-bottom:8px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.bar b{transition:none}}
+</style>
+
+<div class="wrap">
+  <div class="top"><div class="logo">Путь педагога</div><div class="road" id="road" aria-hidden="true"></div></div>
+
+  <section class="card" id="start">
+    <h1>Проверь себя</h1>
+    <p class="lead">Вопросы по лэпбуку: от этики до аттестации. Ответ и пояснение появятся после выбора. Под каждым ответом подсказка, в каком конверте искать тему.</p>
+    <div class="label">Какие семинары играем</div>
+    <div class="chips" id="chips"></div>
+    <div class="label">Сколько вопросов</div>
+    <div class="chips" id="counts"></div>
+    <button class="go" id="startBtn">Начать</button>
+  </section>
+
+  <section class="card" id="play" hidden>
+    <div class="meta"><span class="badge" id="badge"></span><span id="counter"></span><span class="score" id="score"></span></div>
+    <div class="bar"><b id="bar"></b></div>
+    <p class="q" id="q"></p>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb" hidden aria-live="polite"></div>
+    <button class="go next" id="next" hidden>Дальше</button>
+  </section>
+
+  <section class="card" id="end" hidden>
+    <h2 id="endTitle"></h2>
+    <div class="big" id="endScore"></div>
+    <p class="lead" id="endText"></p>
+    <div class="label">По семинарам</div>
+    <div class="sub" id="sub"></div>
+    <div id="mistBox" hidden><div class="label">Повторить по лэпбуку</div><ol class="mist" id="mist"></ol></div>
+    <div class="row"><button class="go" id="again">Сыграть ещё раз</button><button class="go ghost" id="redo" hidden>Только ошибки</button></div>
+  </section>
+</div>
+
+<script>
+var SEM=[
+ {n:1,name:"Компас",c:"var(--s1)"},{n:2,name:"Лента времени",c:"var(--s2)"},{n:3,name:"Школа",c:"var(--s3)"},{n:4,name:"Кодекс",c:"var(--s4)"},
+ {n:5,name:"Лаборатория",c:"var(--s5)"},{n:6,name:"Закон",c:"var(--s6)"},{n:7,name:"Договор",c:"var(--s7)"},{n:8,name:"Вершина",c:"var(--s8)"}];
+// s = seminar, o[0] is the correct option (shuffled at runtime), e = explanation, k = lapbook card to look at
+var Q=[
+{s:1,q:"Какая цепочка верно показывает путь от нормы к ответственности?",o:["Норма → усвоение → долг → поступок → ответственность","Долг → норма → ответственность → поступок → усвоение","Поступок → норма → долг → усвоение → ответственность","Ответственность → норма → усвоение → долг → поступок"],e:"Общество вырабатывает норму, личность её усваивает, из убеждений вырастает долг, долг реализуется в поступке, а за поступок человек отвечает. Совесть замыкает цепочку как внутренний контролёр.",k:"«Цепочка морали»"},
+{s:1,q:"Что такое совесть?",o:["Способность самому оценивать и контролировать себя; усвоенная мораль общества","Система норм, установленных государством и обеспеченных принуждением","Готовность отвечать за последствия своих действий","Исторически сложившаяся система общественных оценок"],e:"Совесть работает как «внутренний контролёр», когда внешнего контроля нет. Пример: чувство вины после несправедливой оценки ученика.",k:"веер категорий, карточка «Совесть»"},
+{s:1,q:"Чем санкции права отличаются от санкций морали?",o:["Право применяет принудительные меры государства: штраф, увольнение","Право ограничивается осуждением и угрызениями совести","Право действует только добровольно","Санкции права и морали совпадают"],e:"Мораль наказывает осуждением и совестью, право опирается на принудительную силу государства. Поэтому право общеобязательно.",k:"«Мораль и право»"},
+{s:1,q:"Какое произведение даёт пример конфликта нравственного долга и закона?",o:["«Антигона» Софокла","«Азбука» Л. Н. Толстого","«Как любить ребёнка» Я. Корчака","«Сердце отдаю детям» В. А. Сухомлинского"],e:"Закон царя Креонта запрещает хоронить брата, а нравственный долг требует это сделать. Второй пример: Жан Вальжан и Жавер в «Отверженных».",k:"складная карточка «Когда мораль и право спорят»"},
+{s:1,q:"Что означает интернальный локус контроля?",o:["Убеждённость, что результаты зависят от собственных усилий и решений","Убеждённость, что всё зависит от случая и обстоятельств","Умение подчиняться внешнему контролю","Страх перед ответственностью"],e:"Рост ответственности и усиление интернального локус-контроля входят в 5 задач этики как дисциплины.",k:"«5 задач этики как дисциплины»"},
+
+{s:2,q:"Кто рассматривал любой честный труд как «призвание» (Beruf), служение Богу?",o:["М. Лютер и Я. Гус","Аристотель и Цицерон","И. Кант и Г. Гегель","Ф. Аквинский и Савонарола"],e:"Реформация переоценила труд: он получил моральную ценность. Это перелом, на котором закладывается трудовая этика. М. Вебер позже описал «дух капитализма».",k:"«3 · Реформация»"},
+{s:2,q:"Какой пример относится к первым профессиональным кодексам XIX века?",o:["«Медицинская этика» Т. Персиваля (1803)","«Никомахова этика» Аристотеля","«Об обязанностях» Цицерона","«Великая дидактика» Коменского"],e:"Профессиональная этика обособляется в XIX — начале XX в. вместе с профессионализацией труда.",k:"«4 · Буржуазный этап»"},
+{s:2,q:"Какая стратегия по Томасу — Килманну самая продуктивная и этичная?",o:["Сотрудничество","Соперничество","Избегание","Приспособление"],e:"Сотрудничество ищет решение, которое удовлетворяет обе стороны. Компромисс тоже продуктивен, а соперничество, избегание и приспособление — ограниченно продуктивны.",k:"«Модели поведения (Томас — Килманн)»"},
+{s:2,q:"Что означает принцип «авансирование доверием»?",o:["Доверие даётся заранее, как презумпция добросовестности","Доверие надо сначала заслужить","Доверять можно только родителям","Доверять нельзя, пока нет проверки"],e:"Близко к идее Макаренко: как можно больше требований и как можно больше уважения. Пример: доверить ребёнку ответственное поручение.",k:"колода принципов, карточка 9"},
+{s:2,q:"Что такое «квази-общение» в соцсетях?",o:["Имитация общения без личной ответственности","Личная беседа с глазу на глаз","Общение на иностранном языке","Официальная переписка с родителями"],e:"Анонимность и «лайк» вместо диалога. Рядом с этим идут «квази-отношения»: поверхностные и непрочные связи.",k:"«Что такое квази-общение?»"},
+
+{s:3,q:"Какая статья 273-ФЗ обязывает педагога соблюдать нормы профессиональной этики?",o:["Ст. 48","Ст. 10","Ст. 55","Ст. 54"],e:"Ст. 48 прямо обязывает следовать нормам этики. Ст. 47 (ч. 4) связывает академические права и свободы с соблюдением этики.",k:"«Закон 273-ФЗ: поведение педагога»"},
+{s:3,q:"Какой из вариантов не входит в 7 этических принципов педагога?",o:["Принцип конкурентности","Принцип гуманизации","Принцип профессиональной кооперации","Принцип конфиденциальности"],e:"Семь принципов: гуманизации, компетентности, ответственности, гражданственности, нормативности, профессиональной кооперации и конфиденциальности.",k:"«Кирпичи 1–7»"},
+{s:3,q:"Кому принадлежит формула «как можно больше требований к человеку и как можно больше уважения к нему»?",o:["А. С. Макаренко","К. Д. Ушинскому","Л. Н. Толстому","Л. С. Выготскому"],e:"Это идея Макаренко о воспитании в коллективе, перспективных линиях и педагогической этике.",k:"галерея великих, карточка «А. С. Макаренко»"},
+{s:3,q:"Какой педагог отказался покинуть воспитанников и пошёл с ними в газовую камеру (1942)?",o:["Я. Корчак","В. А. Сухомлинский","Ш. А. Амонашвили","В. А. Караковский"],e:"Корчак — автор «Как любить ребёнка», защитник права ребёнка на уважение. Его считают примером этического подвига.",k:"галерея великих, карточка «Я. Корчак»"},
+{s:3,q:"Чем профессиональный долг отличается от профессиональных обязанностей?",o:["Долг — внутренний мотив и шире обязанностей, а обязанности — внешнее требование","Это одно и то же","Долг записан в должностной инструкции, обязанности — нет","Обязанности шире долга и не зависят от документов"],e:"Обязанности можно исполнить формально, долг требует внутреннего принятия и инициативы.",k:"«Весы: долг и обязанности»"},
+{s:3,q:"На чём строится истинный авторитет педагога?",o:["На компетентности и уважении","На страхе и подавлении","На подкупе и лести","На дистанции и чванстве"],e:"Ложные авторитеты по Макаренко: подавления, расстояния, чванства, педантизма, резонёрства, любви, доброты, подкупа.",k:"«Авторитет педагога»"},
+
+{s:4,q:"Сколько разделов в структуре кодекса, и каким он заканчивается?",o:["Шесть; последний — «Ответственность за нарушение положений Кодекса»","Четыре; последний — «Общие положения»","Шесть; последний — «Этические права»","Восемь; последний — «Права ребёнка»"],e:"Разделы: общие положения; принципы и правила служебного поведения; этические правила; этические права; взаимоотношения с другими лицами; ответственность за нарушения.",k:"«Структура кодекса (6 разделов)»"},
+{s:4,q:"Как кодекс получает силу локального акта в школе?",o:["Принимается на педсовете и вводится приказом директора","Утверждается Правительством РФ","Подписывается родителями","Вводится приказом Минпросвещения"],e:"С кодексом работник знакомится под подпись. Закон (ст. 47, ч. 4 и ст. 48) связывает педагога с нормами этики.",k:"«Что такое кодекс»"},
+{s:4,q:"Ученик признаётся психологу в самоповреждении и просит никому не говорить. Что стоит на первом месте?",o:["Защита жизни и порядок информирования, границы конфиденциальности","Полное сохранение тайны","Публичное обсуждение в классе","Передача информации одноклассникам"],e:"Конфиденциальность не абсолютна: при угрозе жизни и здоровья нужно действовать и информировать в установленном порядке.",k:"складная карточка «Ситуация 3. Признание психологу»"},
+{s:4,q:"Что не является барьером общения по Т. Гордону?",o:["Активное слушание","Приказы и угрозы","Морализирование","Ярлыки и сравнение"],e:"Барьеры: приказы, угрозы, морализирование, обвинения, сравнение, ярлыки. Снимают барьеры активное слушание, «Я-высказывания», перефразирование.",k:"«Стена барьеров»"},
+{s:4,q:"Из каких компонентов состоит кросс-культурная компетентность?",o:["Когнитивный, аффективный, поведенческий","Правовой, финансовый, технический","Только знание языков","Музыкальный и спортивный"],e:"Знания о культурах, эмпатия и толерантность, умения общения и разрешения конфликтов.",k:"«Кросс-культурная компетентность»"},
+
+{s:5,q:"В классе учитель при всех отчитывает ученицу за опоздания. Какой это тип педагогической задачи?",o:["Задача отношений (с элементами поведения)","Только задача деятельности","Задача материальной ответственности","Административная задача"],e:"Публичное осуждение унижает достоинство: нарушены принципы гуманизации и ненасилия. Решение: беседа наедине, связь с семьёй, при необходимости психолог.",k:"складные карточки «Кейс: опоздания в 7 классе»"},
+{s:5,q:"Что стоит первым шагом в алгоритме решения педагогической задачи?",o:["Осознание ситуации и анализ данных","Реализация решения","Контроль и рефлексия","Выбор технологии"],e:"Порядок: анализ → цель и задача → варианты (минимум два–три) → прогноз и оценка → выбор и проект → реализация → контроль и рефлексия.",k:"«Шаг 1–7»"},
+{s:5,q:"Что не является признаком педагогической технологии?",o:["Случайность","Концептуальность","Воспроизводимость","Управляемость"],e:"Пять признаков: концептуальность, системность, управляемость, эффективность, воспроизводимость.",k:"«Технология: 5 признаков»"},
+{s:5,q:"Как называются три типа педагогических задач?",o:["Деятельности, поведения, отношений","Начальные, средние, высшие","Устные, письменные, практические","Государственные, частные, муниципальные"],e:"Деятельности: организация процесса. Поведения: поступки и дисциплина. Отношений: взаимодействие, конфликты, доверие.",k:"«Тип 1, 2, 3» и «Виды задач: 6 оснований»"},
+
+{s:6,q:"Какая статья Конституции РФ закрепляет право на образование?",o:["Ст. 43","Ст. 10","Ст. 57","Ст. 331"],e:"Ст. 43 гарантирует общедоступность и бесплатность дошкольного, основного общего и среднего профессионального образования.",k:"«Конституция и международные акты»"},
+{s:6,q:"Что даёт образовательной организации аккредитация?",o:["Право выдавать документы об образовании","Разрешение начать образовательную деятельность","Освобождение от проверок","Право не соблюдать ФГОС"],e:"Лицензия — разрешение на образовательную деятельность, аккредитация — подтверждение соответствия стандартам.",k:"«Образовательная организация»"},
+{s:6,q:"Какой документ относится к локальным актам школы?",o:["Правила внутреннего трудового распорядка","Конституция РФ","Закон 273-ФЗ","Конвенция о правах ребёнка"],e:"Локальные акты: устав, правила внутреннего трудового распорядка, правила приёма, положения об аттестации и другие. Они находятся на нижней ступени пирамиды актов.",k:"«Иерархия актов»"},
+{s:6,q:"Какой формой итоговой аттестации в 11 классе является ЕГЭ?",o:["ГИА-11","ГИА-9","Текущий контроль","Промежуточная аттестация по полугодию"],e:"ГИА-9 — ОГЭ/ГВЭ; ГИА-11 — ЕГЭ/ГВЭ. ЕГЭ проводится по единым КИМ и единым правилам.",k:"«Образовательный процесс»"},
+{s:6,q:"Какие виды образования выделяет система образования РФ по ст. 10?",o:["Общее, профессиональное, дополнительное, профессиональное обучение","Только школьное и вузовское","Платное и бесплатное","Начальное и дистанционное"],e:"Среди уровней общего образования: дошкольное, начальное, основное, среднее; профессионального — СПО и высшее.",k:"«Система образования РФ (ст. 10)»"},
+
+{s:7,q:"Какова максимальная продолжительность рабочего времени педагога в неделю по ТК РФ?",o:["36 часов","40 часов","24 часа","48 часов"],e:"Сокращённая продолжительность установлена ст. 333 ТК РФ (гл. 52). Норма часов за ставку определяется отдельным приказом, например, 18 часов для учителей.",k:"«Особенности труда педагога»"},
+{s:7,q:"Что входит в обязательные условия трудового договора (ст. 57 ТК РФ)?",o:["Место работы, трудовая функция, дата начала, оплата, режим, условия труда","Только размер премии","Фамилии коллег","Расписание кружков учеников"],e:"Для педагога также действуют особенности гл. 52 ТК РФ. Коллективный договор (ст. 40–44) уточняет гарантии и оплату.",k:"«Трудовой договор»"},
+{s:7,q:"Какая ответственность наступает за получение взятки (ст. 290 УК РФ)?",o:["Уголовная","Дисциплинарная","Материальная","Только моральная"],e:"Для педагога повышена ответственность за преступления против несовершеннолетних. В карточке — статьи 150, 151, 156, 143, 290, 293 УК РФ.",k:"«Статьи УК РФ в школе»"},
+{s:7,q:"Какой пример относится к конфликту интересов педагога?",o:["Репетиторство своим ученикам","Проведение открытого урока","Участие в педсовете","Курсы повышения квалификации"],e:"Личная заинтересованность может повлиять на объективность. Меры: уведомить работодателя, самоотвод, урегулирование комиссией.",k:"«Конфликт интересов»"},
+{s:7,q:"В каких пределах обычно действует материальная ответственность работника?",o:["В пределах среднего месячного заработка","В пределах годового заработка","Без ограничений","Только 100 рублей"],e:"Материальная ответственность (ст. 238–248 ТК РФ): возмещение ущерба работодателю. Дисциплинарная — замечание, выговор, увольнение (ст. 192).",k:"«Юридическая ответственность»"},
+
+{s:8,q:"Какая категория педагога бессрочная, если установлена с 1 сентября 2023 года?",o:["Первая и высшая","Только высшая","Никакая","Только на соответствие должности"],e:"Бессрочные категории — часть реформы аттестации. Ранее установленные категории сохраняются на срок, на который их присвоили.",k:"«Лестница аттестации»"},
+{s:8,q:"Какая аттестация добровольная и проходит по заявлению педагога?",o:["На квалификационную категорию","На соответствие занимаемой должности","Любая аттестация обязательна","Аттестация по решению работодателя"],e:"Аттестацию на должность инициирует работодатель, на категорию — педагог.",k:"«Два вида аттестации: сравнение»"},
+{s:8,q:"Какой документ регулирует порядок аттестации педагогов с 1 сентября 2023 года?",o:["Приказ Минпросвещения России от 24.03.2023 № 196","ФЗ № 152","Приказ № 57","Конвенция о правах ребёнка"],e:"Нормативная основа — также ст. 49 273-ФЗ. Всегда сверяйтесь с актуальной редакцией.",k:"«Нормативная основа»"},
+{s:8,q:"Какова минимальная длительность профессиональной переподготовки?",o:["250 часов","16 часов","72 часа","8 часов"],e:"Повышение квалификации — не менее 16 часов. Право на дополнительное профессиональное образование — не реже одного раза в три года (ст. 47).",k:"«Повышение квалификации»"},
+{s:8,q:"Кто освобождён от аттестации на соответствие должности?",o:["Беременные женщины","Все педагоги старше 40 лет","Классные руководители","Преподаватели кружков"],e:"Также освобождены проработавшие менее двух лет, находящиеся в отпуске по уходу за ребёнком до трёх лет и длительно болевшие. Уточняйте по тексту Порядка.",k:"«Освобождены от аттестации на должность»"}
+];
+
+var $=function(i){return document.getElementById(i)};
+var picked={}, total=12, run=[], idx=0, right=0, answered=false, mistakes=[], perSem={};
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var road=$('road');SEM.forEach(function(s){var i=document.createElement('i');i.style.setProperty('--c',s.c);road.appendChild(i)});
+
+// start screen
+var chips=$('chips');
+function renderChips(){
+  chips.innerHTML='';
+  var all=document.createElement('button');all.className='chip all';all.textContent='Все 8';
+  var n=Object.keys(picked).length;all.setAttribute('aria-pressed',n===8);
+  all.onclick=function(){picked={};if(n!==8)SEM.forEach(function(s){picked[s.n]=1});renderChips()};chips.appendChild(all);
+  SEM.forEach(function(s){var b=document.createElement('button');b.className='chip';b.style.setProperty('--c',s.c);
+    b.textContent=s.n+' · '+s.name;b.setAttribute('aria-pressed',!!picked[s.n]);
+    b.onclick=function(){if(picked[s.n])delete picked[s.n];else picked[s.n]=1;renderChips()};chips.appendChild(b)});
+  $('startBtn').disabled=Object.keys(picked).length===0;
+  var pool=Q.filter(function(q){return picked[q.s]}).length;
+  renderCounts(pool);
+}
+function renderCounts(pool){
+  var el=$('counts');el.innerHTML='';
+  var opts=[8,12,20,pool].filter(function(v,i,a){return v>0&&v<=pool&&a.indexOf(v)===i}).sort(function(a,b){return a-b});
+  if(opts.length===0)opts=[0];
+  if(opts.indexOf(total)<0)total=opts[opts.length>1?opts.length-2:0];
+  opts.forEach(function(v){var b=document.createElement('button');b.className='chip all';
+    b.textContent=(v===pool&&opts.length>1?'Все '+v:v);b.setAttribute('aria-pressed',v===total);
+    b.onclick=function(){total=v;renderCounts(pool)};el.appendChild(b)});
+}
+SEM.forEach(function(s){picked[s.n]=1});renderChips();
+
+function show(id){['start','play','end'].forEach(function(x){$(x).hidden=x!==id});window.scrollTo(0,0)}
+function begin(list){
+  run=list;idx=0;right=0;mistakes=[];perSem={};SEM.forEach(function(s){perSem[s.n]={r:0,t:0}});
+  show('play');ask();
+}
+$('startBtn').onclick=function(){
+  var pool=Q.filter(function(q){return picked[q.s]});
+  begin(shuffle(pool).slice(0,Math.max(1,Math.min(total,pool.length))));
+};
+function ask(){
+  answered=false;var q=run[idx],sem=SEM[q.s-1];
+  $('play').style.setProperty('--c',sem.c);
+  $('badge').style.setProperty('--c',sem.c);$('badge').textContent='Семинар '+q.s+' · '+sem.name;
+  $('counter').textContent=(idx+1)+' из '+run.length;$('score').textContent='Верно: '+right;
+  $('bar').style.setProperty('--c',sem.c);$('bar').style.width=(idx/run.length*100)+'%';
+  $('q').textContent=q.q;$('fb').hidden=true;$('next').hidden=true;
+  var order=shuffle([0,1,2,3].slice(0,q.o.length)),box=$('opts');box.innerHTML='';
+  order.forEach(function(oi,pos){
+    var b=document.createElement('button');b.className='opt';b.style.setProperty('--c',sem.c);
+    b.innerHTML='<span class="k">'+'АБВГ'[pos]+'</span><span>'+esc(q.o[oi])+'</span>';
+    b.onclick=function(){choose(b,oi===0)};b.dataset.ok=oi===0?'1':'';box.appendChild(b);
+  });
+}
+function choose(btn,ok){
+  if(answered)return;answered=true;var q=run[idx];
+  var all=document.querySelectorAll('.opt');
+  all.forEach(function(b){b.disabled=true;if(b.dataset.ok)b.classList.add('ok');else if(b!==btn)b.classList.add('dim')});
+  if(!ok)btn.classList.add('no');
+  perSem[q.s].t++;if(ok){right++;perSem[q.s].r++}else mistakes.push(q);
+  $('score').textContent='Верно: '+right;
+  var fb=$('fb');fb.className='fb '+(ok?'good':'bad');fb.hidden=false;
+  fb.innerHTML='<strong>'+(ok?'Верно!':'Не совсем.')+'</strong><p>'+esc(q.e)+'</p><p class="where">Ищи в лэпбуке: конверт '+q.s+' «'+SEM[q.s-1].name+'», карточка '+esc(q.k)+'.</p>';
+  $('bar').style.width=((idx+1)/run.length*100)+'%';
+  var nx=$('next');nx.hidden=false;nx.textContent=idx+1<run.length?'Дальше':'Результат';nx.focus({preventScroll:true});
+  fb.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+$('next').onclick=function(){if(idx+1<run.length){idx++;ask()}else finish()};
+function finish(){
+  show('end');var n=run.length,pct=right/n;
+  $('endTitle').textContent=pct===1?'Безупречно!':pct>=.75?'Отличный результат':pct>=.5?'Хорошо, но есть что повторить':'Стоит заглянуть в лэпбук';
+  $('endScore').textContent=right+' / '+n;
+  $('endText').textContent=pct===1?'Все ответы верны. Можно браться за ватман.':'Ошибки ниже со ссылками на нужные карточки.';
+  var sub=$('sub');sub.innerHTML='';
+  SEM.forEach(function(s){var p=perSem[s.n];if(!p||!p.t)return;
+    var r=document.createElement('div');r.className='sr';r.style.setProperty('--c',s.c);
+    r.innerHTML='<span>'+s.n+' · '+esc(s.name)+'</span><span class="t"><b style="width:'+(p.r/p.t*100)+'%"></b></span><span>'+p.r+'/'+p.t+'</span>';sub.appendChild(r)});
+  var m=$('mist');m.innerHTML='';$('mistBox').hidden=!mistakes.length;$('redo').hidden=!mistakes.length;
+  mistakes.forEach(function(q){var li=document.createElement('li');li.innerHTML='<b>'+esc(q.q)+'</b><br>Верный ответ: '+esc(q.o[0])+'<br><span class="where">Конверт '+q.s+' «'+SEM[q.s-1].name+'», карточка '+esc(q.k)+'.</span>';m.appendChild(li)});
+}
+$('again').onclick=function(){show('start')};
+$('redo').onclick=function(){begin(shuffle(mistakes))};
+</script>
+
+</body></html>
